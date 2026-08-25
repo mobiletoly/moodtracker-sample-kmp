@@ -7,7 +7,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -49,13 +48,13 @@ class MoodTrackerViewModel(
             initialValue = WeeklySummary.Empty
         )
 
-    private val _isSaving = MutableStateFlow(false)
-    val isSaving: StateFlow<Boolean> = _isSaving.asStateFlow()
+    val isSaving: StateFlow<Boolean>
+        field: MutableStateFlow<Boolean> = MutableStateFlow(false)
 
     fun addEntry(moodScore: Int, note: String) {
-        if (_isSaving.value) return
+        if (isSaving.value) return
         scope.launch {
-            _isSaving.value = true
+            isSaving.value = true
             try {
                 entryRepository.add(
                     MoodEntryRepository.NewMoodEntry(
@@ -65,7 +64,7 @@ class MoodTrackerViewModel(
                     )
                 )
             } finally {
-                _isSaving.value = false
+                isSaving.value = false
             }
         }
     }

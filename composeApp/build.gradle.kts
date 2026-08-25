@@ -20,6 +20,7 @@ kotlin {
         freeCompilerArgs.addAll(
             "-opt-in=kotlin.time.ExperimentalTime",
             "-opt-in=kotlin.uuid.ExperimentalUuidApi",
+            "-Xexplicit-backing-fields"
         )
     }
 
