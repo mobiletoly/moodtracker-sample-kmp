@@ -1,17 +1,14 @@
 package dev.goquick.sample.moodtracker
 
-import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.goquick.sample.moodtracker.data.MoodDatabaseFactory
 import dev.goquick.sample.moodtracker.data.MoodEntryRepository
 import dev.goquick.sample.moodtracker.data.MoodTagRepository
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import kotlinx.datetime.LocalDateTime
 import kotlinx.coroutines.test.runTest
-import org.junit.Test
-import org.junit.runner.RunWith
+import kotlin.time.Instant
 
-@RunWith(AndroidJUnit4::class)
 class MoodTagRepositoryTest {
 
     @Test
@@ -23,7 +20,7 @@ class MoodTagRepositoryTest {
 
             val entry = entryRepository.add(
                 MoodEntryRepository.NewMoodEntry(
-                    entryTime = LocalDateTime.parse("2025-02-18T07:45:00"),
+                    entryTime = Instant.parse("2025-02-18T07:45:00Z"),
                     moodScore = 5,
                     note = "Morning walk",
                 )

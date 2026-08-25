@@ -1,7 +1,11 @@
 package dev.goquick.sample.moodtracker.data
 
-import dev.goquick.sample.moodtracker.db.*
-import kotlinx.datetime.LocalDateTime
+import dev.goquick.sample.moodtracker.db.MoodEntryQuery
+import dev.goquick.sample.moodtracker.db.MoodEntryRow
+import dev.goquick.sample.moodtracker.db.MoodEntryWithTags
+import dev.goquick.sample.moodtracker.db.MoodTrackerDatabase
+import kotlinx.coroutines.flow.Flow
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 /**
@@ -10,7 +14,7 @@ import kotlin.uuid.Uuid
 class MoodEntryRepository(private val database: MoodTrackerDatabase) {
 
     data class NewMoodEntry(
-        val entryTime: LocalDateTime,
+        val entryTime: Instant,
         val moodScore: Int,
         val note: String?,
         val id: Uuid = Uuid.random(),
@@ -27,9 +31,15 @@ class MoodEntryRepository(private val database: MoodTrackerDatabase) {
         )
     }
 
-    suspend fun recent(limit: Int): List<MoodEntryRow> {
-        return database.moodEntry.selectRecent(
-            MoodEntryQuery.SelectRecent.Params(limit = limit.toLong())
+    suspend fun recentWithTags(limit: Int): List<MoodEntryWithTags> {
+        return database.moodEntry.selectRecentWithTags(
+            MoodEntryQuery.SelectRecentWithTags.Params(limit = limit.toLong())
         ).asList()
+    }
+
+    fun recentWithTagsFlow(limit: Int): Flow<List<MoodEntryWithTags>> {
+        return database.moodEntry.selectRecentWithTags(
+            MoodEntryQuery.SelectRecentWithTags.Params(limit = limit.toLong())
+        ).asFlow()
     }
 }

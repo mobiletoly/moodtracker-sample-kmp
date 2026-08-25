@@ -1,7 +1,7 @@
 package dev.goquick.sample.moodtracker.data
 
 import dev.goquick.sample.moodtracker.db.MoodEntryQuery
-import dev.goquick.sample.moodtracker.db.MoodEntryRow
+import dev.goquick.sample.moodtracker.db.MoodEntryWithTags
 import dev.goquick.sample.moodtracker.db.MoodTrackerDatabase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,12 +29,12 @@ class MoodTrackerViewModel(
     recentLimit: Int = 30,
 ) {
     private val entriesFlow = database.moodEntry
-        .selectRecent(
-            MoodEntryQuery.SelectRecent.Params(limit = recentLimit.toLong())
+        .selectRecentWithTags(
+            MoodEntryQuery.SelectRecentWithTags.Params(limit = recentLimit.toLong())
         )
         .asFlow()
 
-    val entries: StateFlow<List<MoodEntryRow>> = entriesFlow
+    val entries: StateFlow<List<MoodEntryWithTags>> = entriesFlow
         .stateIn(
             scope = scope,
             started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000),
@@ -59,8 +59,7 @@ class MoodTrackerViewModel(
             try {
                 entryRepository.add(
                     MoodEntryRepository.NewMoodEntry(
-                        entryTime = Clock.System.now()
-                            .toLocalDateTime(TimeZone.currentSystemDefault()),
+                        entryTime = Clock.System.now(),
                         moodScore = moodScore,
                         note = note.ifBlank { null },
                     )
@@ -71,12 +70,15 @@ class MoodTrackerViewModel(
         }
     }
 
-    private fun computeWeeklySummary(entries: List<MoodEntryRow>): WeeklySummary {
+    private fun computeWeeklySummary(entries: List<MoodEntryWithTags>): WeeklySummary {
         if (entries.isEmpty()) return WeeklySummary.Empty
 
-        val nowDate = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+        val timeZone = TimeZone.currentSystemDefault()
+        val nowDate = Clock.System.now().toLocalDateTime(timeZone).date
         val weekStart = nowDate.startOfWeek()
-        val weekEntries = entries.filter { it.entryTime.date >= weekStart }
+        val weekEntries = entries.filter { entry ->
+            entry.entryTime.toLocalDateTime(timeZone).date >= weekStart
+        }
         if (weekEntries.isEmpty()) return WeeklySummary.Empty.copy(
             startDate = weekStart,
             endDate = nowDate

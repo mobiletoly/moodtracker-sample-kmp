@@ -9,10 +9,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.goquick.sample.moodtracker.data.*
 import dev.goquick.sample.moodtracker.db.*
-import org.jetbrains.compose.ui.tooling.preview.Preview
 import kotlin.math.roundToInt
 
 @Composable
@@ -68,7 +68,7 @@ private fun MoodTrackerContent(database: MoodTrackerDatabase) {
 
 @Composable
 private fun MoodTrackerScreen(
-    entries: List<MoodEntryRow>,
+    entries: List<MoodEntryWithTags>,
     summary: MoodTrackerViewModel.WeeklySummary,
     isSaving: Boolean,
     onAdd: (Int, String) -> Unit,
@@ -233,7 +233,7 @@ private fun WeeklySummaryCard(summary: MoodTrackerViewModel.WeeklySummary) {
 
 @Composable
 private fun EntriesList(
-    entries: List<MoodEntryRow>,
+    entries: List<MoodEntryWithTags>,
     modifier: Modifier = Modifier,
 ) {
     if (entries.isEmpty()) {
@@ -262,7 +262,7 @@ private fun EntriesList(
 }
 
 @Composable
-private fun EntryRow(entry: MoodEntryRow) {
+private fun EntryRow(entry: MoodEntryWithTags) {
     Card {
         Column(
             modifier = Modifier
@@ -283,6 +283,14 @@ private fun EntryRow(entry: MoodEntryRow) {
                 Text(
                     text = it,
                     style = MaterialTheme.typography.bodyLarge,
+                )
+            }
+            if (entry.tags.isNotEmpty()) {
+                HorizontalDivider()
+                Text(
+                    text = entry.tags.joinToString(separator = ", ") { tag -> tag.name },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
                 )
             }
         }

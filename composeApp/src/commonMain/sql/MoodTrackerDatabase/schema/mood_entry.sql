@@ -2,8 +2,8 @@ CREATE TABLE mood_entry (
     -- @@{ field=id, propertyType=kotlin.uuid.Uuid }
     id TEXT PRIMARY KEY NOT NULL,
 
-    -- @@{ field=entry_time, propertyType=kotlinx.datetime.LocalDateTime }
-    entry_time TEXT NOT NULL,
+    -- @@{ field=entry_time, propertyType=kotlin.time.Instant }
+    entry_time TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
 
     -- @@{ field=mood_score, propertyType=kotlin.Int }
     mood_score INTEGER NOT NULL,

@@ -2,9 +2,9 @@ package dev.goquick.sample.moodtracker.data
 
 import dev.goquick.sample.moodtracker.db.*
 import dev.goquick.sqlitenow.common.resolveDatabasePath
-import dev.goquick.sqlitenow.core.util.fromSqliteTimestamp
-import dev.goquick.sqlitenow.core.util.toSqliteTimestamp
-import kotlinx.datetime.LocalDateTime
+import dev.goquick.sqlitenow.core.util.fromRfc3339String
+import dev.goquick.sqlitenow.core.util.toRfc3339String
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 /**
@@ -17,22 +17,22 @@ class MoodDatabaseFactory(
     suspend fun create(): MoodTrackerDatabase {
         val uuidToSql: (Uuid) -> String = { value: Uuid -> value.toString() }
         val sqlToUuid: (String) -> Uuid = { value: String -> Uuid.parse(value) }
-        val localDateTimeToSql: (LocalDateTime) -> String = { value: LocalDateTime ->
-            value.toSqliteTimestamp()
+        val instantToSql: (Instant) -> String = { value: Instant -> value.toRfc3339String() }
+        val sqlToInstant: (String) -> Instant = { value: String -> Instant.fromRfc3339String(value) }
+        val resolvedName = if (dbName.startsWith(":")) {
+            dbName
+        } else {
+            resolveDatabasePath(dbName = dbName, appName = "MoodTracker")
         }
-        val sqlToLocalDateTime: (String) -> LocalDateTime = { value: String ->
-            LocalDateTime.fromSqliteTimestamp(value)
-        }
-        val resolvedName = if (dbName.startsWith(":")) dbName else resolveDatabasePath(dbName)
         val database = MoodTrackerDatabase(
             dbName = resolvedName,
             migration = VersionBasedDatabaseMigrations(),
             debug = debug,
             moodEntryAdapters = MoodTrackerDatabase.MoodEntryAdapters(
                 idToSqlValue = uuidToSql,
-                entryTimeToSqlValue = localDateTimeToSql,
+                entryTimeToSqlValue = instantToSql,
                 sqlValueToId = sqlToUuid,
-                sqlValueToEntryTime = sqlToLocalDateTime,
+                sqlValueToEntryTime = sqlToInstant,
             ),
             moodEntryTagAdapters = MoodTrackerDatabase.MoodEntryTagAdapters(
                 entryIdToSqlValue = uuidToSql,
